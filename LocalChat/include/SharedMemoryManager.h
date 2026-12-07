@@ -3,11 +3,10 @@
 #include <string>
 #include <cstddef>
 #include <Message.h>
-using namespace std;
 
 class SharedMemoryManager {
     private:
-        string shm_name;
+        std::string shm_name;
         int shm_fd;
         size_t shm_size;
         void* mapped_ptr;
@@ -18,7 +17,7 @@ class SharedMemoryManager {
         
 
         explicit SharedMemoryManager(
-            const string& name,
+            const std::string& name,
             size_t size = sizeof(SharedChatData)
         );
 
@@ -30,7 +29,7 @@ class SharedMemoryManager {
 
         bool openOrCreate();
 
-        SharedChatData* getData() const;
+        SharedChatData* getData() const;    // from Ahmed >>>> here i gaved theSharedMemory a value so if we wanna use theSharedMemory we just include Message.h and use SharedChatData* 
 
 
         bool isCreator() const;

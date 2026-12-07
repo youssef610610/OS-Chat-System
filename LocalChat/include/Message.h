@@ -25,7 +25,7 @@ struct RingBuffer
 };
 
 
-struct SharedChatData {
+struct SharedChatData {     // from Ahmed =>>>> this one is the most important i will give him nakename >> theSharedMemory
     int active_users;
     bool slot_taken[2];
     
