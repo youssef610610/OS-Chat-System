@@ -17,7 +17,7 @@ public:
     void disconnectFromServer();
     bool isConnected() const { return connected; }
 
-    // الـ GUI هيسجل نفسه هنا عشان يستلم الرسايل والأخطاء
+
     void setOnMessage(MessageCallback cb) { onMessage = cb; }
     void setOnStatus(StatusCallback cb)   { onStatus = cb; }
 

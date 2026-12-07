@@ -13,14 +13,11 @@ TcpClient::~TcpClient() {
 bool TcpClient::connectToServer(const std::string& ip, int port) {
     if (connected) return false;
 
-    // 1) إنشاء السوكيت
     sockfd = socket(AF_INET, SOCK_STREAM, 0);
     if (sockfd < 0) {
         if (onStatus) onStatus("Failed to create socket");
         return false;
     }
-
-    // 2) تجهيز عنوان السيرفر
     sockaddr_in serverAddr{};
     serverAddr.sin_family = AF_INET;
     serverAddr.sin_port   = htons(port);           // تحويل لـ network byte order
@@ -30,7 +27,6 @@ bool TcpClient::connectToServer(const std::string& ip, int port) {
         return false;
     }
 
-    // 3) الاتصال
     if (connect(sockfd, (sockaddr*)&serverAddr, sizeof(serverAddr)) < 0) {
         if (onStatus) onStatus("Connection failed");
         close(sockfd);
@@ -41,12 +37,12 @@ bool TcpClient::connectToServer(const std::string& ip, int port) {
     connected = true;
     if (onStatus) onStatus("Connected to server");
 
-    // 4) تشغيل thread الاستقبال
+
     recvThread = std::thread(&TcpClient::receiveLoop, this);
     return true;
 }
 
-// بتتأكد إن كل البيانات اتبعتت (send ممكن تبعت جزء بس)
+
 bool TcpClient::sendAll(const char* data, size_t len) {
     size_t total = 0;
     while (total < len) {
@@ -59,7 +55,7 @@ bool TcpClient::sendAll(const char* data, size_t len) {
 
 bool TcpClient::sendMessage(const std::string& msg) {
     if (!connected) return false;
-    std::string data = msg + "\n";      // \n هو الفاصل بين الرسايل
+    std::string data = msg + "\n";      
     if (!sendAll(data.c_str(), data.size())) {
         if (onStatus) onStatus("Send failed - connection lost");
         disconnectFromServer();
@@ -70,7 +66,7 @@ bool TcpClient::sendMessage(const std::string& msg) {
 
 void TcpClient::receiveLoop() {
     char buffer[1024];
-    std::string pending;   // بيجمّع البيانات لحد ما يلاقي \n
+    std::string pending;   
 
     while (connected) {
         ssize_t n = recv(sockfd, buffer, sizeof(buffer), 0);
@@ -85,12 +81,12 @@ void TcpClient::receiveLoop() {
             }
         }
         else if (n == 0) {
-            // السيرفر قفل الاتصال بشكل سليم
+
             if (onStatus) onStatus("Server closed the connection");
             break;
         }
         else {
-            // خطأ (أو إحنا اللي قفلنا السوكيت)
+
             if (connected && onStatus) onStatus("Connection error");
             break;
         }
@@ -101,7 +97,7 @@ void TcpClient::receiveLoop() {
 void TcpClient::disconnectFromServer() {
     if (sockfd >= 0) {
         connected = false;
-        shutdown(sockfd, SHUT_RDWR);   // بيصحّي recv() اللي واقف
+        shutdown(sockfd, SHUT_RDWR);   
         close(sockfd);
         sockfd = -1;
     }
