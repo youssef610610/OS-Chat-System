@@ -3,6 +3,7 @@
 #include <arpa/inet.h>
 #include <unistd.h>
 #include <cstring>
+#include <cerrno>
 
 TcpClient::TcpClient() {}
 
@@ -13,6 +14,14 @@ TcpClient::~TcpClient() {
 bool TcpClient::connectToServer(const std::string& ip, int port) {
     if (connected) return false;
 
+    if (recvThread.joinable())
+        recvThread.join();
+
+    if (sockfd >= 0) {
+        close(sockfd);
+        sockfd = -1;
+    }
+
     sockfd = socket(AF_INET, SOCK_STREAM, 0);
     if (sockfd < 0) {
         if (onStatus) onStatus("Failed to create socket");
@@ -20,10 +29,11 @@ bool TcpClient::connectToServer(const std::string& ip, int port) {
     }
     sockaddr_in serverAddr{};
     serverAddr.sin_family = AF_INET;
-    serverAddr.sin_port   = htons(port);           // تحويل لـ network byte order
+    serverAddr.sin_port   = htons(port);         
     if (inet_pton(AF_INET, ip.c_str(), &serverAddr.sin_addr) <= 0) {
         if (onStatus) onStatus("Invalid IP address");
         close(sockfd);
+        sockfd = -1;
         return false;
     }
 
@@ -47,8 +57,9 @@ bool TcpClient::sendAll(const char* data, size_t len) {
     size_t total = 0;
     while (total < len) {
         ssize_t n = send(sockfd, data + total, len - total, MSG_NOSIGNAL);
+        if (n < 0 && errno == EINTR) continue;
         if (n <= 0) return false;
-        total += n;
+        total += static_cast<size_t>(n);
     }
     return true;
 }
@@ -72,7 +83,7 @@ void TcpClient::receiveLoop() {
         ssize_t n = recv(sockfd, buffer, sizeof(buffer), 0);
 
         if (n > 0) {
-            pending.append(buffer, n);
+            pending.append(buffer, static_cast<size_t>(n));
             size_t pos;
             while ((pos = pending.find('\n')) != std::string::npos) {
                 std::string line = pending.substr(0, pos);
@@ -82,11 +93,11 @@ void TcpClient::receiveLoop() {
         }
         else if (n == 0) {
 
-            if (onStatus) onStatus("Server closed the connection");
+            if (connected && onStatus) onStatus("Server closed the connection");
             break;
         }
         else {
-
+            if (errno == EINTR) continue;
             if (connected && onStatus) onStatus("Connection error");
             break;
         }
@@ -95,12 +106,17 @@ void TcpClient::receiveLoop() {
 }
 
 void TcpClient::disconnectFromServer() {
+    connected = false;
+
+    if (sockfd >= 0)
+        shutdown(sockfd, SHUT_RDWR);
+
+    if (recvThread.joinable() && std::this_thread::get_id() != recvThread.get_id())
+        recvThread.join();
+
+
     if (sockfd >= 0) {
-        connected = false;
-        shutdown(sockfd, SHUT_RDWR);   
         close(sockfd);
         sockfd = -1;
     }
-    if (recvThread.joinable() && std::this_thread::get_id() != recvThread.get_id())
-        recvThread.join();
 }
