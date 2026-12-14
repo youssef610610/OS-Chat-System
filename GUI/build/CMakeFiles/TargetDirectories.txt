@@ -1,0 +1,4 @@
+/mnt/hgfs/os-chat-system-main/os-chat-system-main/GUI/build/CMakeFiles/OSChatGUI.dir
+/mnt/hgfs/os-chat-system-main/os-chat-system-main/GUI/build/CMakeFiles/edit_cache.dir
+/mnt/hgfs/os-chat-system-main/os-chat-system-main/GUI/build/CMakeFiles/rebuild_cache.dir
+/mnt/hgfs/os-chat-system-main/os-chat-system-main/GUI/build/CMakeFiles/OSChatGUI_autogen.dir
