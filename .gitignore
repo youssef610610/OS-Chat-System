@@ -1,2 +1,4 @@
 .vscode/
+build/
 NetworkChat/client/client
+
