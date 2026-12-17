@@ -252,10 +252,3 @@ g++ -std=c++17 -pthread NetworkChat/client/main.cpp NetworkChat/client/TcpClient
 
 ---
 
-## 👥 Team
-
-| Contributor | Role |
-| :--- | :--- |
-| **Ahmed Mohamed** | Local IPC Core (`LocalChat`), Multi-Threaded TCP Server (`TcpServer`), System Integration & Unified GUI |
-| **Hannah Adel** | Multi-Threaded TCP Client (`TcpClient`) & Network Communication |
-| **Haneen Elseidy** | Qt Widgets GUI Design System & Local IPC Chat Interface |
